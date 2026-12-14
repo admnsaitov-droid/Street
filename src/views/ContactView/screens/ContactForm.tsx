@@ -11,6 +11,7 @@ import useLoadingStore from "@/store/store";
 import { colors, media, rm } from "@/styles";
 import { fontGolosText } from "@/styles/fonts";
 import { useState, useRef } from "react";
+import { useLocale } from "next-intl";
 import styled from "styled-components"
 
 interface ContactFormProps {
@@ -19,6 +20,7 @@ interface ContactFormProps {
 }
 
 export const ContactForm = ({ data, buttonText }: ContactFormProps) => {
+    const locale = useLocale()
     const setIsSubmitSuccessful = useLoadingStore((state: any) => (state.setIsSubmitSuccessful))
     const setIsSubmitError = useLoadingStore((state: any) => (state.setIsSubmitError))
     const [isSending, setIsSending] = useState(false);
@@ -136,7 +138,7 @@ export const ContactForm = ({ data, buttonText }: ContactFormProps) => {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(formData),
+                body: JSON.stringify({ ...formData, locale }),
             });
 
             const data = await response.json();

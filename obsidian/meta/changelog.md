@@ -1,6 +1,6 @@
 ---
 tags: [meta, changelog]
-updated: 2026-11-06
+updated: 2026-12-14
 ---
 
 # Changelog
@@ -12,6 +12,16 @@ Format: `## YYYY-MM-DD — short title` followed by what changed and why it
 mattered. Link the ADR when there is one.
 
 ---
+
+## 2026-12-14 — Contact form: confirmation email to the visitor
+
+- Client request: confirm to the visitor that the request was sent and received
+  and that the team replies within 24 hours. Both `/api/send` and
+  `/api/send-main` now send a localised auto-reply (en/es/fr/de/fi) via the
+  existing Resend client after the team notification succeeds — shared module
+  `src/app/api/_lib/confirmationEmail.ts`. Both forms now post `locale`.
+  See [[api-architecture]] → "The form endpoints".
+- The on-site `SuccessModal` copy is unchanged ("as soon as possible").
 
 ## 2026-11-06 — Old cookie banner removed
 

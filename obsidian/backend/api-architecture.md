@@ -95,13 +95,24 @@ the neighbours you are extending** rather than inventing a third shape.
 
 | Endpoint | Called from | Body |
 |---|---|---|
-| `POST /api/send` | `components/ContactForm/ContactForm.tsx` (the global form) | `fullName, email, phoneNumber, subject, body, timezone, languages, utm_*` |
-| `POST /api/send-main` | `views/ContactView/screens/ContactForm.tsx` (the contact page) | `firstName, lastName, email, phoneNumber, body` |
+| `POST /api/send` | `components/ContactForm/ContactForm.tsx` (the global form) | `fullName, email, phoneNumber, subject, body, timezone, languages, utm_*, locale` |
+| `POST /api/send-main` | `views/ContactView/screens/ContactForm.tsx` (the contact page) | `firstName, lastName, email, phoneNumber, body, locale` |
 
 Both send through Resend from `noreply@streetbarbell.com` to `RECIPIENT_EMAIL`,
 then mirror to Telegram via `sendTelegramMessage` — **non-blocking**, with a
 `.catch` so a Telegram outage never fails the submission. `sendTelegramMessage`
 accepts both field shapes.
+
+**Visitor auto-reply.** Once the team email is accepted by Resend (`!data.error`),
+both routes call `sendConfirmationEmail` from `src/app/api/_lib/confirmationEmail.ts`:
+a localised (`locale` from the form, falls back to `defaultLocale`) "request
+received — we will contact you within 24 hours" mail to the visitor's `email`,
+`replyTo: RECIPIENT_EMAIL` so replies reach the team. It is **awaited** (a
+serverless function can freeze an un-awaited send) but `.catch`-ed — a failed
+auto-reply never fails a submission the team already has. The visitor's name is
+HTML-escaped and capped at 50 chars, and no other form content is echoed: the
+route mails any address an anonymous visitor types, so the mail must not be
+usable as a spam relay. Copy lives in that module, not in Strapi.
 
 Both throw at **module load** if `RECIPIENT_EMAIL` is unset, which takes the
 route down at build/boot rather than at request time. That is intentional but

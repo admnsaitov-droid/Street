@@ -162,7 +162,7 @@ export const ContactForm = () => {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ ...formData, timezone, languages, ...utmParams }),
+                body: JSON.stringify({ ...formData, timezone, languages, ...utmParams, locale }),
             });
 
             const data = await response.json();

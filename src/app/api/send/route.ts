@@ -1,6 +1,7 @@
 import { Resend } from 'resend';
 import { NextResponse } from 'next/server';
 import { sendTelegramMessage } from '@/utils/telegram';
+import { sendConfirmationEmail } from '../_lib/confirmationEmail';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const recipientEmail = process.env.RECIPIENT_EMAIL;
@@ -11,7 +12,7 @@ if (!recipientEmail) {
 
 export async function POST(request: Request) {
   try {
-    const { fullName, email, phoneNumber, subject, body, timezone, languages, utm_source, utm_medium, utm_campaign, utm_term, utm_content } = await request.json();
+    const { fullName, email, phoneNumber, subject, body, timezone, languages, utm_source, utm_medium, utm_campaign, utm_term, utm_content, locale } = await request.json();
 
     // Send email
     const data = await resend.emails.send({
@@ -27,6 +28,21 @@ export async function POST(request: Request) {
         <p><strong>Question:</strong> ${body}</p>
       `,
     });
+
+    // Auto-reply to the visitor, only once the team actually has the request.
+    // Awaited so the serverless function is not frozen mid-send; a failure is
+    // logged and does not fail the submission the team already received.
+    if (!data.error) {
+      await sendConfirmationEmail({
+        resend,
+        to: email,
+        name: fullName,
+        locale,
+        replyTo: recipientEmail as string,
+      }).catch((error) => {
+        console.error('Failed to send confirmation email:', error);
+      });
+    }
 
     // Send to Telegram bot (non-blocking - don't fail if Telegram fails)
     sendTelegramMessage({
