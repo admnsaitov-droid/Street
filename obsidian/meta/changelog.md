@@ -13,6 +13,15 @@ mattered. Link the ADR when there is one.
 
 ---
 
+## 2026-12-14 — Fix: /articles grid on tablet and mobile
+
+- `ArticlesView` laid cards out at a fixed `24.44%` with no breakpoints, so on a
+  phone four squeezed columns rendered with one-letter titles. The grid is now
+  CSS grid: 4 columns → 3 at `media.md` → 1 at `media.xsm`, with the page
+  padding matching its neighbours (`25` / `16`). In one column the top divider
+  of every card after the first is hidden, so dashed lines do not double.
+  Dropped a stray `console.log` of the article payload.
+
 ## 2026-12-14 — Contact form: confirmation email to the visitor
 
 - Client request: confirm to the visitor that the request was sent and received
